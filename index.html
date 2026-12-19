@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2a1f">
+<title>Le Menu du Soir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sapin: #0d2a1f;
+    --sapin-2: #143a2c;
+    --sapin-3: #1d4d3a;
+    --creme: #f4eddc;
+    --or: #d4b271;
+    --or-doux: rgba(212, 178, 113, .35);
+    --texte-doux: #b9cbbd;
+    --titre: "Cormorant Garamond", Georgia, serif;
+    --script: "Great Vibes", "Segoe Script", cursive;
+    --corps: Lato, "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--corps);
+    color: var(--creme);
+    background: radial-gradient(ellipse at top, var(--sapin-3), var(--sapin) 60%) fixed, var(--sapin);
+    line-height: 1.55;
+    padding-bottom: 130px;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 0 18px; }
+
+  header { text-align: center; padding: 56px 0 24px; }
+  .bougie { width: 14px; height: 24px; margin: 0 auto; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    background: radial-gradient(circle at 50% 70%, #fff6cf, #ffc75a 50%, #f08a2c);
+    box-shadow: 0 0 30px 10px rgba(255, 185, 80, .28); animation: flamme 1.8s ease-in-out infinite alternate; }
+  .meche { width: 10px; height: 46px; margin: 4px auto 18px; background: linear-gradient(var(--creme), #cfc4a8); border-radius: 3px; }
+  @keyframes flamme { from { transform: scale(1) rotate(-2deg); } to { transform: scale(1.1, .93) rotate(3deg); } }
+  h1 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 14vw, 4.6rem); color: var(--or); line-height: 1.15; }
+  header p { font-family: var(--titre); font-style: italic; font-size: 1.25rem; color: var(--texte-doux); margin-top: 8px; }
+
+  .filet { display: flex; align-items: center; gap: 12px; color: var(--or); margin: 44px 0 6px; }
+  .filet::before, .filet::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--or-doux), transparent); }
+  h2 { font-family: var(--titre); font-weight: 600; font-size: 2rem; letter-spacing: .04em; text-align: center; }
+  .consigne { text-align: center; color: var(--texte-doux); font-size: .85rem; margin-bottom: 18px; }
+  h3 { font-family: var(--titre); font-style: italic; font-weight: 500; font-size: 1.3rem; color: var(--or); margin: 22px 0 10px; }
+
+  fieldset { border: 0; min-width: 0; }
+  .carte { position: relative; background: rgba(255,255,255,.035); border: 1px solid var(--or-doux); border-radius: 16px;
+    margin-bottom: 12px; transition: background .2s, border-color .2s, transform .2s; }
+  .carte:hover { transform: translateY(-2px); border-color: var(--or); }
+  .carte > label { display: flex; gap: 14px; padding: 16px; cursor: pointer; align-items: flex-start; }
+  .carte input { position: absolute; opacity: 0; pointer-events: none; }
+  .infos { flex: 1; min-width: 0; }
+  .nom { display: block; font-family: var(--titre); font-weight: 700; font-size: 1.22rem; line-height: 1.25; }
+  .desc { display: block; font-size: .87rem; color: var(--texte-doux); margin-top: 4px; }
+  .prix { display: block; font-size: .8rem; color: var(--or); margin-top: 8px; }
+  .coche { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--or); display: grid; place-items: center; font-size: .85rem; color: transparent; }
+  .carte.choisie { background: var(--creme); border-color: var(--or); color: var(--sapin); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .choisie .desc { color: #3f5a4c; }
+  .choisie .prix { color: #7a5c1e; }
+  .choisie .coche { background: var(--sapin-3); border-color: var(--sapin-3); color: var(--creme); }
+  .carte input:focus-visible ~ .coche { outline: 3px solid var(--or); outline-offset: 2px; }
+
+  .variantes { display: none; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+  .choisie .variantes { display: flex; }
+  .variantes button { font: inherit; font-size: .82rem; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--sapin-3); background: transparent; color: var(--sapin); cursor: pointer; }
+  .variantes button[aria-pressed="true"] { background: var(--sapin-3); color: var(--creme); }
+
+  textarea { width: 100%; min-height: 90px; resize: vertical; font: inherit; color: var(--creme); background: rgba(0,0,0,.22); border: 1px solid var(--or-doux); border-radius: 14px; padding: 14px; }
+  textarea::placeholder { color: #87a292; }
+  textarea:focus { outline: 2px solid var(--or); }
+
+  .barre { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(9, 29, 21, .94); backdrop-filter: blur(8px); border-top: 1px solid var(--or-doux);
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); z-index: 5; }
+  .barre div { max-width: 604px; margin: 0 auto; text-align: center; }
+  .etat { font-size: .8rem; color: var(--texte-doux); margin-bottom: 8px; }
+  .btn { display: block; width: 100%; font-family: var(--corps); font-weight: 700; font-size: 1rem; letter-spacing: .03em; padding: 14px; border-radius: 99px; border: 1px solid var(--or); background: var(--or); color: var(--sapin); cursor: pointer; text-align: center; text-decoration: none; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.contour { background: transparent; color: var(--or); }
+
+  dialog { border: 0; background: transparent; width: min(440px, 100% - 24px); max-height: 92dvh; margin: auto; color: var(--sapin); overflow-y: auto; }
+  dialog::backdrop { background: rgba(4, 16, 11, .85); backdrop-filter: blur(4px); }
+  .ticket { background: var(--creme); border-radius: 6px; padding: 28px 22px; box-shadow: inset 0 0 0 6px var(--creme), inset 0 0 0 7px var(--or); animation: monte .45s ease-out; }
+  @keyframes monte { from { opacity: 0; transform: translateY(30px); } }
+  .ticket h2 { font-family: var(--script); font-weight: 400; font-size: 2.6rem; }
+  .date { text-align: center; font-size: .8rem; color: #5b7266; margin-bottom: 18px; }
+  .ticket h4 { font-family: var(--titre); font-style: italic; font-size: 1.05rem; color: #7a5c1e; margin-top: 14px; }
+  .ligne { display: flex; align-items: baseline; gap: 8px; font-size: .9rem; margin-top: 4px; }
+  .ligne .pointilles { flex: 1; min-width: 12px; border-bottom: 2px dotted #b9ab87; }
+  .ligne .montant { white-space: nowrap; font-weight: 700; }
+  .total { font-family: var(--titre); font-size: 1.5rem; font-weight: 700; border-top: 2px dashed var(--sapin-3); margin-top: 18px; padding-top: 12px; }
+  .note { font-family: var(--titre); font-style: italic; text-align: center; margin-top: 14px; }
+  .actions { display: grid; gap: 10px; margin-top: 14px; }
+  .ticket .btn { background: var(--sapin-3); border-color: var(--sapin-3); color: var(--creme); }
+  .ticket .btn.contour { background: transparent; color: var(--sapin-3); }
+  #retour-copie { min-height: 1.4em; text-align: center; font-size: .85rem; margin-top: 6px; }
+
+  [hidden] { display: none !important; }
+  .critere { border: 1px solid var(--or-doux); border-radius: 16px; background: rgba(255,255,255,.035); padding: 14px; margin-bottom: 12px; text-align: center; }
+  .critere legend { float: left; width: 100%; font-family: var(--titre); font-weight: 700; font-size: 1.22rem; }
+  .etoiles { clear: both; display: flex; justify-content: center; }
+  .etoiles button { background: none; border: 0; cursor: pointer; font-size: 2.3rem; line-height: 1.3; padding: 0 6px; color: var(--or-doux); }
+  .etoiles button.pleine { color: var(--or); }
+  #vue-avis .actions { margin-top: 24px; padding-bottom: 20px; }
+  #vue-avis .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main id="vue-menu">
+  <header>
+    <div class="bougie" aria-hidden="true"></div>
+    <div class="meche" aria-hidden="true"></div>
+    <h1>Le Menu du Soir</h1>
+    <p>Ce soir, le chef cuisine rien que pour toi.<br>Compose ton dîner, mon amour</p>
+  </header>
+
+  <form id="menu"></form>
+
+  <div class="filet" aria-hidden="true">◆</div>
+  <h2>Un mot pour le chef</h2>
+  <p class="consigne">Une envie, une allergie, un compliment d'avance…</p>
+  <textarea id="mot" aria-label="Un mot pour le chef" placeholder="Chef, je meurs de faim…"></textarea>
+</main>
+
+<main id="vue-avis" hidden>
+  <header>
+    <h1>Ton avis</h1>
+    <p>Le chef attend le verdict…<br>Sois honnête, mais pas trop.</p>
+  </header>
+  <div id="criteres"></div>
+  <div class="filet" aria-hidden="true">◆</div>
+  <h2>Un mot pour le chef</h2>
+  <p class="consigne">Ton plat préféré, ce que tu voudrais revoir…</p>
+  <textarea id="commentaire" aria-label="Ton commentaire" placeholder="Chef, c'était…"></textarea>
+  <div class="actions">
+    <a class="btn" id="avis-whatsapp" target="_blank" rel="noopener">Envoyer par WhatsApp</a>
+    <a class="btn contour" id="avis-sms">Envoyer par SMS</a>
+    <p class="consigne" id="avis-etat" aria-live="polite"></p>
+  </div>
+</main>
+
+<div class="barre">
+  <div>
+    <p class="etat" id="etat" aria-live="polite"></p>
+    <button class="btn" id="commander" disabled>Voir mon addition</button>
+  </div>
+</div>
+
+<dialog id="addition" aria-label="Ton addition">
+  <div class="ticket">
+    <h2>L'Addition</h2>
+    <p class="date" id="date"></p>
+    <div id="lignes"></div>
+    <p class="note">Payable en nature, directement auprès du chef<br>Aucun remboursement, resservice à volonté.</p>
+    <div class="actions">
+      <a class="btn" id="whatsapp" target="_blank" rel="noopener">Envoyer au chef par WhatsApp</a>
+      <a class="btn contour" id="sms">Envoyer par SMS</a>
+      <button class="btn contour" id="copier" type="button">Copier ma commande</button>
+      <button class="btn contour" id="modifier" type="button">← Modifier mes choix</button>
+    </div>
+    <p id="retour-copie" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+// ─── À PERSONNALISER ───────────────────────────────────────────
+// Ton numéro au format international, sans "+" ni espaces (ex : "33612345678").
+// Vide = elle choisit elle-même le contact au moment d'envoyer.
+const MON_NUMERO = "";
+
+// "bisous" = le prix de chaque choix. Modifie-les comme tu veux.
+const MENU = [
+  { titre: "Les Entrées", consigne: "Choisis-en une", cle: "entree", unique: true, plats: [
+    { nom: "Roulés de saumon fumé", desc: "Dômes de crème citronnée à la ciboulette et toasts dorés.", bisous: 5 },
+    { nom: "Champignons farcis ail & fines herbes", desc: "Gros champignons de Paris garnis d'une crème aillée, fondants et dorés.", bisous: 4 },
+    { nom: "Burrata crémeuse, tomates rôties au pesto", desc: "Tomates cerises caramélisées, servies tièdes avec la burrata et un filet de pesto.", bisous: 5 },
+  ]},
+  { titre: "Les Plats", consigne: "Choisis-en un", cle: "plat", unique: true, plats: [
+    { nom: "Pavé de saumon laqué croustillant", desc: "Peau ultra croustillante, riz basmati et pointes de crème citronnée.", bisous: 12 },
+    { nom: "Aiguillettes de poulet à la moutarde", desc: "Poulet doré, sauce crémeuse à la moutarde et tagliatelles fraîches.", bisous: 10 },
+    { nom: "Pomme de terre farcie façon bistro", desc: "Cœur fondant, garniture à l'ail et paprika, fromage gratiné, crème aux herbes et petite salade verte.", bisous: 10,
+      variantes: ["Bœuf haché halal", "Allumettes de dinde fumée"] },
+  ]},
+  { titre: "Les Desserts", consigne: "Choisis-en un", cle: "dessert", unique: true, plats: [
+    { nom: "Fondant au chocolat noir", desc: "Un cœur coulant, bien liquide, garanti.", bisous: 8 },
+    { nom: "Poire rôtie au miel", desc: "Servie tiède avec chocolat noir fondu et rosaces de chantilly.", bisous: 7 },
+    { nom: "Verrine façon cheesecake", desc: "Biscuits émiettés, crème vanillée et fruits rouges.", bisous: 7 },
+  ]},
+  { titre: "Les Boissons", consigne: "100 % sans alcool · autant que tu veux", cle: "boisson", unique: false, groupes: [
+    { sousTitre: "Les cocktails maison", plats: [
+      { nom: "Fizz Fraise-Citron", desc: "Sirop de fraise, citron vert frais, eau pétillante et glaçons.", bisous: 3 },
+      { nom: "Sunset Tropical", desc: "Jus d'orange, jus d'ananas et un trait de grenadine.", bisous: 3 },
+      { nom: "Citronnade maison au miel", desc: "Citron pressé, pointe de miel.", bisous: 3, variantes: ["Eau fraîche", "Eau pétillante"] },
+    ]},
+    { sousTitre: "Les eaux & softs", plats: [
+      { nom: "Carafe d'eau au citron", desc: "Avec des rondelles de citron.", bisous: 1, variantes: ["Plate", "Pétillante"] },
+      { nom: "Thé glacé maison à la pêche", desc: "Bien frais.", bisous: 2 },
+    ]},
+    { sousTitre: "Boissons chaudes, pour finir", plats: [
+      { nom: "Infusion", desc: "Pour une fin de soirée toute douce.", bisous: 2, variantes: ["Verveine", "Camomille"] },
+      { nom: "Thé", desc: "Noir ou fruité.", bisous: 2, variantes: ["Noir", "Vanille", "Fruits rouges"] },
+      { nom: "Café", desc: "Pour rester éveillée…", bisous: 2, variantes: ["Expresso", "Allongé"] },
+    ]},
+  ]},
+];
+// ───────────────────────────────────────────────────────────────
+
+const $ = id => document.getElementById(id);
+const tous = []; // tous les choix, dans l'ordre du menu
+
+function creer(tag, classe, texte) {
+  const el = document.createElement(tag);
+  if (classe) el.className = classe;
+  if (texte !== undefined) el.textContent = texte;
+  return el;
+}
+const bisous = n => `${n} bisou${n > 1 ? "s" : ""}`;
+
+function carte(plat, section) {
+  const id = tous.length;
+  const boite = creer("div", "carte");
+  const label = creer("label");
+  const input = creer("input");
+  input.type = section.unique ? "radio" : "checkbox";
+  input.name = section.cle;
+  const infos = creer("span", "infos");
+  infos.append(creer("span", "nom", plat.nom), creer("span", "desc", plat.desc), creer("span", "prix", bisous(plat.bisous)));
+  label.append(input, infos, creer("span", "coche", "✓"));
+  boite.append(label);
+  const choix = { ...plat, id, section, input, boite, variante: plat.variantes?.[0] };
+
+  if (plat.variantes) {
+    const zone = creer("div", "variantes");
+    plat.variantes.forEach((v, i) => {
+      const b = creer("button", "", v);
+      b.type = "button";
+      b.setAttribute("aria-pressed", i === 0);
+      b.addEventListener("click", () => {
+        choix.variante = v;
+        [...zone.children].forEach(c => c.setAttribute("aria-pressed", c === b));
+      });
+      zone.append(b);
+    });
+    boite.append(zone);
+  }
+  tous.push(choix);
+  return boite;
+}
+
+MENU.forEach(section => {
+  const bloc = creer("fieldset");
+  const filet = creer("div", "filet", "◆");
+  filet.setAttribute("aria-hidden", "true");
+  bloc.append(filet, creer("h2", "", section.titre), creer("p", "consigne", section.consigne));
+  (section.groupes || [section]).forEach(g => {
+    if (g.sousTitre) bloc.append(creer("h3", "", g.sousTitre));
+    g.plats.forEach(p => bloc.append(carte(p, section)));
+  });
+  $("menu").append(bloc);
+});
+
+const choisis = () => tous.filter(c => c.input.checked);
+const libelle = c => c.variante ? `${c.nom} (${c.variante})` : c.nom;
+
+function actualiser() {
+  tous.forEach(c => c.boite.classList.toggle("choisie", c.input.checked));
+  const manque = [["entree", "ton entrée"], ["plat", "ton plat"], ["dessert", "ton dessert"]]
+    .filter(([cle]) => !choisis().some(c => c.section.cle === cle)).map(m => m[1]);
+  $("commander").disabled = manque.length > 0;
+  $("etat").textContent = manque.length ? `Il te reste à choisir ${manque.join(", ")}` : "Menu complet, excellent choix";
+}
+$("menu").addEventListener("change", actualiser);
+$("menu").addEventListener("submit", e => e.preventDefault());
+actualiser();
+
+let message = "";
+
+function ligne(nom, montant, classe = "") {
+  const l = creer("div", `ligne ${classe}`);
+  l.append(creer("span", "", nom), creer("span", "pointilles"), creer("span", "montant", montant));
+  return l;
+}
+
+$("commander").addEventListener("click", () => {
+  const date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("date").textContent = `Table pour deux · ${date}`;
+  const zone = $("lignes");
+  zone.replaceChildren();
+  const texte = ["Ma commande, chef !"];
+
+  MENU.forEach(section => {
+    const pris = choisis().filter(c => c.section === section);
+    if (!pris.length) return;
+    zone.append(creer("h4", "", section.titre));
+    texte.push("", `${section.titre} :`);
+    pris.forEach(c => {
+      zone.append(ligne(libelle(c), bisous(c.bisous)));
+      texte.push(`• ${libelle(c)}`);
+    });
+  });
+
+  const total = choisis().reduce((s, c) => s + c.bisous, 0);
+  zone.append(creer("h4", "", "Service"), ligne("Vaisselle faite par le chef", "1 gros câlin"), ligne("Dîner aux chandelles", "1 massage"));
+  zone.append(ligne("Total", bisous(total), "total"));
+
+  const mot = $("mot").value.trim();
+  if (mot) texte.push("", `Mon petit mot : ${mot}`);
+  texte.push("", `Addition : ${bisous(total)}, 1 gros câlin et 1 massage`);
+  message = texte.join("\n");
+
+  const code = encodeURIComponent(message);
+  $("whatsapp").href = `https://wa.me/${MON_NUMERO}?text=${code}`;
+  const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  $("sms").href = `sms:${MON_NUMERO ? "+" + MON_NUMERO : ""}${iOS ? "&" : "?"}body=${code}`;
+  $("retour-copie").textContent = "";
+  $("addition").showModal();
+  $("addition").scrollTop = 0;
+});
+
+$("modifier").addEventListener("click", () => $("addition").close());
+
+$("copier").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(message);
+  } catch {
+    const t = creer("textarea", "", message);
+    $("addition").append(t);
+    t.select();
+    const ok = document.execCommand("copy");
+    t.remove();
+    if (!ok) { $("retour-copie").textContent = "Copie impossible, fais une capture d'écran"; return; }
+  }
+  $("retour-copie").textContent = "Copié ! Colle-le dans ta conversation avec le chef";
+});
+
+// ─── Page d'avis : adresse du site suivie de #avis ─────────────
+const CRITERES = ["L'entrée", "Le plat", "Le dessert", "Les boissons", "L'ambiance", "Le chef"];
+const notes = {};
+
+function actualiserAvis() {
+  const manque = CRITERES.filter(c => !notes[c]).length;
+  const lignes = ["Mon avis sur le dîner", ""];
+  CRITERES.forEach(c => notes[c] && lignes.push(`${c} : ${"★".repeat(notes[c])}${"☆".repeat(5 - notes[c])} (${notes[c]}/5)`));
+  const mot = $("commentaire").value.trim();
+  if (mot) lignes.push("", `Mon petit mot : ${mot}`);
+  const code = encodeURIComponent(lignes.join("\n"));
+  const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const liens = {
+    "avis-whatsapp": `https://wa.me/${MON_NUMERO}?text=${code}`,
+    "avis-sms": `sms:${MON_NUMERO ? "+" + MON_NUMERO : ""}${iOS ? "&" : "?"}body=${code}`,
+  };
+  for (const [id, url] of Object.entries(liens)) {
+    const a = $(id);
+    if (manque) a.removeAttribute("href"); else a.href = url;
+    a.setAttribute("aria-disabled", manque > 0);
+  }
+  $("avis-etat").textContent = manque ? `Encore ${manque} note${manque > 1 ? "s" : ""} à donner` : "Merci, le chef a hâte de te lire";
+}
+
+CRITERES.forEach(critere => {
+  const bloc = creer("fieldset", "critere");
+  const zone = creer("div", "etoiles");
+  for (let n = 1; n <= 5; n++) {
+    const b = creer("button", "", "★");
+    b.type = "button";
+    b.setAttribute("aria-label", `${critere} : ${n} sur 5`);
+    b.setAttribute("aria-pressed", false);
+    b.addEventListener("click", () => {
+      notes[critere] = n;
+      [...zone.children].forEach((e, i) => {
+        e.classList.toggle("pleine", i < n);
+        e.setAttribute("aria-pressed", i === n - 1);
+      });
+      actualiserAvis();
+    });
+    zone.append(b);
+  }
+  bloc.append(creer("legend", "", critere), zone);
+  $("criteres").append(bloc);
+});
+$("commentaire").addEventListener("input", actualiserAvis);
+actualiserAvis();
+
+function afficherVue() {
+  const avis = location.hash === "#avis";
+  $("vue-avis").hidden = !avis;
+  $("vue-menu").hidden = avis;
+  document.querySelector(".barre").hidden = avis;
+  document.body.style.paddingBottom = avis ? "30px" : "";
+  if ($("addition").open) $("addition").close();
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", afficherVue);
+afficherVue();
+</script>
+</body>
+</html>
